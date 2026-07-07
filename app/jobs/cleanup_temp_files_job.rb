@@ -11,6 +11,7 @@ class CleanupTempFilesJob < ApplicationJob
     cleanup_upload_temps
     cleanup_old_activity_logs
     cleanup_old_request_events
+    cleanup_old_telegram_updates
   end
 
   private
@@ -73,5 +74,11 @@ class CleanupTempFilesJob < ApplicationJob
     # Keep 90 days of request diagnostics
     deleted_count = RequestEvent.where("created_at < ?", 90.days.ago).delete_all
     Rails.logger.info "[CleanupTempFilesJob] Deleted #{deleted_count} old request events" if deleted_count > 0
+  end
+
+  def cleanup_old_telegram_updates
+    # Only the latest offset is needed; keep 1 day as a buffer
+    deleted_count = TelegramUpdate.where("created_at < ?", 1.day.ago).delete_all
+    Rails.logger.info "[CleanupTempFilesJob] Deleted #{deleted_count} old telegram_updates" if deleted_count > 0
   end
 end
